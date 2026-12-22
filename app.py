@@ -1,17 +1,23 @@
 import streamlit as st
-import pickle
 import numpy as np
 from PIL import Image
+from sklearn.datasets import fetch_openml
+from sklearn.linear_model import LogisticRegression
 
 st.title("Fashion Image Classification")
 st.write("Kapdo ki photo daalo, model batayega ye kya hai")
 
-# Model load
-with open("fashion_model.pkl", "rb") as f:
-    model = pickle.load(f)
-
 labels = ["T-shirt/top", "Trouser", "Pullover", "Dress", "Coat",
           "Sandal", "Shirt", "Sneaker", "Bag", "Ankle boot"]
+
+@st.cache_resource
+def load_model():
+    X, y = fetch_openml("Fashion-MNIST", version=1, return_X_y=True, as_frame=False)
+    model = LogisticRegression(max_iter=200)
+    model.fit(X[:5000], y[:5000].astype(int))
+    return model
+
+model = load_model()
 
 uploaded = st.file_uploader("Photo daalo", type=["jpg", "png", "jpeg"])
 
