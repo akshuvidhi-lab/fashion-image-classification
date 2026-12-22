@@ -24,6 +24,6 @@ uploaded = st.file_uploader("Photo daalo", type=["jpg", "png", "jpeg"])
 if uploaded is not None:
     img = Image.open(uploaded).convert("L").resize((28, 28))
     st.image(img, caption="Teri photo", width=200)
-    arr = np.array(img).reshape(1, -1) / 255.0
+    arr = (255 - np.array(img)).reshape(1, -1) / 255.0
     pred = model.predict(arr)[0]
     st.success(f"Ye hai: {labels[pred]}")
